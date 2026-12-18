@@ -15,8 +15,8 @@ public sealed class GameChat : SyncModule
     {
         if (!Coop.InSession)
             return;
-        
-        NetWriter writer = new NetWriter(512);
+
+        NetWriter writer = Coop.Writer();
         writer.Str(msg);
         
         Coop.Send(Msg.Chat, writer);
