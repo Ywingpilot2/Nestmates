@@ -53,7 +53,14 @@ namespace IronNestCoop.UI
             GUI.color = keep;
             
             L.Begin(x, y, 250);
-            Rect chatRect = new Rect(new Vector2(x, y), Theme.Field.CalcSize(new GUIContent("Enter Chat Message...      ")));
+            string placeholder = "Enter Chat Message...";
+
+            Rect chatRect;
+            if (placeholder.Length > _inProgressChatMessage.Length)
+                chatRect = new Rect(new Vector2(x, y), Theme.Field.CalcSize(new GUIContent(placeholder)));
+            else
+                chatRect= new Rect(new Vector2(x, y), Theme.Field.CalcSize(new GUIContent(_inProgressChatMessage)));
+            
             _inProgressChatMessage = L.TextField(chatRect, "NestmatesChatBox", _inProgressChatMessage, 50, Theme.Field, "Enter Chat message...");
             ChatOpen = L.HasFocus("NestmatesChatBox");
             
