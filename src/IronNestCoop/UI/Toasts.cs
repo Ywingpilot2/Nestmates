@@ -48,6 +48,8 @@ namespace IronNestCoop.UI
                 y += 26;
             }
             GUI.color = keep;
+            if (!Coop.InSession || MissionManager.Instance.endingStage != MissionManager.EndingStages.None)
+                return y; // Invalid context to display chat
             
             L.Begin(x, y, 250);
             string placeholder = "Enter Chat Message...";
