@@ -76,13 +76,13 @@ namespace IronNestCoop.UI
             
             if (L.TakeSubmit("NestmatesChatBox"))
             {
-                string msg = _inProgressChatMessage;
+                string msg = _inProgressChatMessage.Replace("</noparse>", "");
                 _inProgressChatMessage = "";
                 L.ClearFocus();
                 if (Coop.InSession && !string.IsNullOrEmpty(msg))
                 {
                     GameChat.Instance.SendMessage(msg);
-                    Add($"You: {msg}", Theme.PlayerColor(PlayerInfo.Decode(Coop.Session.LocalPlayer.Info).Color), fade:false);
+                    Add($"You: <noparse>{msg}</noparse>", Theme.PlayerColor(PlayerInfo.Decode(Coop.Session.LocalPlayer.Info).Color), fade:false);
                 }
 
                 _messageJustSent = true;
