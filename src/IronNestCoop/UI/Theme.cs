@@ -144,7 +144,7 @@ namespace IronNestCoop.UI
             HoverTint.normal.background = Tex(new Color(1f, 1f, 1f, 0.07f));
             Check = Theme.Copy(Label, s => { s.fontSize = 14; s.fontStyle = FontStyle.Bold; s.alignment = TextAnchor.MiddleCenter; });
             Check.normal.textColor = Accent;
-            FieldText = Theme.Copy(Label, s => { s.fontSize = 16; s.wordWrap = false; s.alignment = TextAnchor.MiddleLeft; s.clipping = TextClipping.Clip; });
+            FieldText = Theme.Copy(Label, s => { s.fontSize = 16; s.wordWrap = false; s.alignment = TextAnchor.MiddleLeft; s.clipping = TextClipping.Clip; s.richText = false; });
             FieldText.normal.textColor = Accent;
             FieldHint = Theme.Copy(FieldText);
             FieldHint.normal.textColor = TextDim;
