@@ -11,6 +11,7 @@ namespace IronNestCoop.UI
     /// </summary>
     public static class Toasts
     {
+        const float Life = 5f, Fade = 1f;
         const int Max = 4;
         sealed class Toast { public string Text; public Color Color; public float At; }
         static readonly List<Toast> _list = new();
@@ -35,15 +36,17 @@ namespace IronNestCoop.UI
         public static float Draw(float x, float y)
         {
             float now = Time.unscaledTime;
-            
+            _list.RemoveAll(t => now - t.At > Life);
             var keep = GUI.color;
             foreach (var t in _list)
             {
+                float age = now - t.At;
+                float a = age > Life - Fade ? Mathf.Clamp01((Life - age) / Fade) : Mathf.Clamp01(age / 0.2f);
                 var size = Theme.Small.CalcSize(new GUIContent(t.Text));
                 var r = new Rect(x, y, size.x + 30, 22);
-                GUI.color = new Color(1, 1, 1, 1);
+                GUI.color = new Color(1, 1, 1, a);
                 GUI.Box(r, GUIContent.none, Theme.Window);
-                Theme.Dot(new Rect(r.x + 7, r.y + 2, 10, 18), new Color(t.Color.r, t.Color.g, t.Color.b, 1), 8);
+                Theme.Dot(new Rect(r.x + 7, r.y + 2, 10, 18), new Color(t.Color.r, t.Color.g, t.Color.b, a), 8);
                 GUI.Label(new Rect(r.x + 22, r.y + 2, size.x + 4, 18), t.Text, Theme.Small);
                 y += 26;
             }
