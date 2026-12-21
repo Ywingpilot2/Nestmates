@@ -13,7 +13,7 @@ namespace IronNestCoop.UI
     {
         const float Life = 5f, Fade = 1f;
         const int Max = 4;
-        sealed class Toast { public string Text; public Color Color; public float At; }
+        sealed class Toast { public string Text; public Color Color; public float At; public bool FadeOverTime; }
         static readonly List<Toast> _list = new();
 
         /// <summary>For tests: the messages shown lately (newest last).</summary>
@@ -23,10 +23,10 @@ namespace IronNestCoop.UI
         private static bool _messageJustSent = false;
         public static bool ChatOpen { get; private set; }
 
-        public static void Add(string text, Color color)
+        public static void Add(string text, Color color, bool fade = true)
         {
             if (string.IsNullOrEmpty(text)) return;
-            _list.Add(new Toast { Text = text, Color = color, At = Time.unscaledTime });
+            _list.Add(new Toast { Text = text, Color = color, At = Time.unscaledTime, FadeOverTime = fade});
             while (_list.Count > Max) _list.RemoveAt(0);
             Recent.Add(text); if (Recent.Count > 20) Recent.RemoveAt(0);
             CoopLog.Info("[toast] " + text);
@@ -36,12 +36,15 @@ namespace IronNestCoop.UI
         public static float Draw(float x, float y)
         {
             float now = Time.unscaledTime;
-            _list.RemoveAll(t => now - t.At > Life);
+            _list.RemoveAll(t => t.FadeOverTime && now - t.At > Life);
             var keep = GUI.color;
             foreach (var t in _list)
             {
                 float age = now - t.At;
-                float a = age > Life - Fade ? Mathf.Clamp01((Life - age) / Fade) : Mathf.Clamp01(age / 0.2f);
+                float a = 1;
+                if (t.FadeOverTime)
+                    a = age > Life - Fade ? Mathf.Clamp01((Life - age) / Fade) : Mathf.Clamp01(age / 0.2f);
+                
                 var size = Theme.Small.CalcSize(new GUIContent(t.Text));
                 var r = new Rect(x, y, size.x + 30, 22);
                 GUI.color = new Color(1, 1, 1, a);
@@ -79,7 +82,7 @@ namespace IronNestCoop.UI
                 if (Coop.InSession && !string.IsNullOrEmpty(msg))
                 {
                     GameChat.Instance.SendMessage(msg);
-                    Add($"You: {msg}", Theme.PlayerColor(PlayerInfo.Decode(Coop.Session.LocalPlayer.Info).Color));
+                    Add($"You: {msg}", Theme.PlayerColor(PlayerInfo.Decode(Coop.Session.LocalPlayer.Info).Color), fade:false);
                 }
 
                 _messageJustSent = true;
