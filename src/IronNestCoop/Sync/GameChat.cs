@@ -32,6 +32,6 @@ public sealed class GameChat : SyncModule
         if (player == null)
             return;
         
-        Toasts.Add($"{player.Name}: {body.Str()}", Theme.PlayerColor(PlayerInfo.Decode(player.Info).Color));
+        Toasts.Add($"{player.Name}: {body.Str(256)}", Theme.PlayerColor(PlayerInfo.Decode(player.Info).Color));
     }
 }
