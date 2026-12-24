@@ -32,7 +32,7 @@ namespace IronNestCoop.Sync
             if (player == null)
                 return;
         
-            Toasts.Add($"{player.Name}: {body.Str(256)}", Theme.PlayerColor(PlayerInfo.Decode(player.Info).Color));
+            Toasts.AddUserMessage(body.Str(256), player.Name, Theme.PlayerColor(PlayerInfo.Decode(player.Info).Color));
         }
     }
 }

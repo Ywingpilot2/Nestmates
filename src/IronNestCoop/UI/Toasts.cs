@@ -32,6 +32,12 @@ namespace IronNestCoop.UI
             CoopLog.Info("[toast] " + text);
         }
 
+        public static void AddUserMessage(string text, string name, Color color)
+        {
+            text = text.Replace("</noparse>", "");
+            Add($"{name}: <noparse>{text}</noparse>", color, fade:false);
+        }
+
         /// <summary>Draws from <paramref name="y"/> down; returns where the next thing may go.</summary>
         public static float Draw(float x, float y)
         {
@@ -76,13 +82,13 @@ namespace IronNestCoop.UI
             
             if (L.TakeSubmit("NestmatesChatBox"))
             {
-                string msg = _inProgressChatMessage.Replace("</noparse>", "");
+                string msg = _inProgressChatMessage;
                 _inProgressChatMessage = "";
                 L.ClearFocus();
                 if (Coop.InSession && !string.IsNullOrEmpty(msg))
                 {
                     GameChat.Instance.SendMessage(msg);
-                    Add($"You: <noparse>{msg}</noparse>", Theme.PlayerColor(PlayerInfo.Decode(Coop.Session.LocalPlayer.Info).Color), fade:false);
+                    AddUserMessage(msg, "You", Theme.PlayerColor(PlayerInfo.Decode(Coop.Session.LocalPlayer.Info).Color));
                 }
 
                 _messageJustSent = true;
