@@ -36,7 +36,7 @@ namespace IronNestCoop.UI
         /// so each other player locks exactly one cell.</summary>
         public const int HueClash = 6;
 
-        public static GUIStyle Window, Title, Label, LabelDim, Small, Button, ButtonAccent, Tab, TabOn, Field, FieldFocus, FieldText, FieldHint, Row, Code, Toggle, Section, Error, Right, HoverTint, Check;
+        public static GUIStyle Window, Title, Label, LabelDim, Small, SmallNoRich, Button, ButtonAccent, Tab, TabOn, Field, FieldFocus, FieldText, FieldHint, Row, Code, Toggle, Section, Error, Right, HoverTint, Check;
         static bool _built;
         static Texture2D _white;
 
@@ -107,6 +107,9 @@ namespace IronNestCoop.UI
             LabelDim.normal.textColor = TextDim;
             Small = Theme.Copy(Label, s => { s.fontSize = 12; });
             Small.normal.textColor = TextDim;
+            
+            SmallNoRich = Theme.Copy(Small, s => { s.wordWrap = false; s.richText = false; });
+            SmallNoRich.normal.textColor = TextDim;
 
             Button = Theme.Copy(GUI.skin.button, s => { s.fontSize = 14; s.fixedHeight = 30; s.padding = Theme.R(10, 10, 4, 4); s.border = Theme.R(1, 1, 1, 1); });
             Button.normal.background = Framed(PanelLight, Border);

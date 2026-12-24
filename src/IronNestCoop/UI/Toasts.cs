@@ -13,7 +13,7 @@ namespace IronNestCoop.UI
     {
         const float Life = 5f, Fade = 1f;
         const int Max = 4;
-        sealed class Toast { public string Text; public Color Color; public float At; public bool FadeOverTime; }
+        sealed class Toast { public string Text; public Color Color; public float At; public bool FadeOverTime; public bool RichText; }
         static readonly List<Toast> _list = new();
 
         /// <summary>For tests: the messages shown lately (newest last).</summary>
@@ -23,10 +23,10 @@ namespace IronNestCoop.UI
         private static bool _messageJustSent = false;
         public static bool ChatOpen { get; private set; }
 
-        public static void Add(string text, Color color, bool fade = true)
+        public static void Add(string text, Color color, bool fade = true, bool richText = true)
         {
             if (string.IsNullOrEmpty(text)) return;
-            _list.Add(new Toast { Text = text, Color = color, At = Time.unscaledTime, FadeOverTime = fade});
+            _list.Add(new Toast { Text = text, Color = color, At = Time.unscaledTime, FadeOverTime = fade, RichText = richText});
             while (_list.Count > Max) _list.RemoveAt(0);
             Recent.Add(text); if (Recent.Count > 20) Recent.RemoveAt(0);
             CoopLog.Info("[toast] " + text);
@@ -34,8 +34,7 @@ namespace IronNestCoop.UI
 
         public static void AddUserMessage(string text, string name, Color color)
         {
-            text = text.Replace("</noparse>", "");
-            Add($"{name}: <noparse>{text}</noparse>", color, fade:false);
+            Add($"{name}: {text}", color, fade:false, richText:false);
         }
 
         /// <summary>Draws from <paramref name="y"/> down; returns where the next thing may go.</summary>
@@ -56,7 +55,12 @@ namespace IronNestCoop.UI
                 GUI.color = new Color(1, 1, 1, a);
                 GUI.Box(r, GUIContent.none, Theme.Window);
                 Theme.Dot(new Rect(r.x + 7, r.y + 2, 10, 18), new Color(t.Color.r, t.Color.g, t.Color.b, a), 8);
-                GUI.Label(new Rect(r.x + 22, r.y + 2, size.x + 4, 18), t.Text, Theme.Small);
+
+                GUIStyle style = Theme.Small;
+                if (!t.RichText)
+                    style = Theme.SmallNoRich;
+                
+                GUI.Label(new Rect(r.x + 22, r.y + 2, size.x + 4, 18), t.Text, style);
                 y += 26;
             }
             GUI.color = keep;
